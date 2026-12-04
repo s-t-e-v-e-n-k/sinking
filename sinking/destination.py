@@ -28,14 +28,12 @@ class DestinationMatcher:
         return self.destinations[pattern]
 
     def new_dir(self) -> pathlib.Path:
-        meth = "fake_dir" if self.options.no_act else "real_dir"
-        value: pathlib.Path = getattr(self, meth)()
-        return value
+        meth = self.fake_dir if self.options.no_act else self.real_dir
+        return meth()
 
     def fake_dir(self) -> pathlib.Path:
         dir_part = self._randstr(10)
-        new_dir: pathlib.Path = self.options.destination / f"tmp.{dir_part}"
-        return new_dir
+        return pathlib.Path(self.options.destination) / f"tmp.{dir_part}"
 
     def real_dir(self) -> pathlib.Path:
         # mktempd doesn't match mktemp(1), add two characters as a suffix
